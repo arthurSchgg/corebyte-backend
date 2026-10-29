@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -28,7 +27,6 @@ public class ProductController {
     }
 
     @PostMapping
-    /*@Override*/
     public ResponseEntity<ProductResponseDTO> register(@Valid @RequestBody ProductRequestDTO requestDTO) {
 
         ProductResponseDTO newProduct = service.register(requestDTO);

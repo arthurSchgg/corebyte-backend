@@ -1,3 +1,4 @@
+
 package com.br.corebyte.dto.product;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -9,7 +10,7 @@ import java.math.BigDecimal;
 public record ProductRequestDTO(
 
         @Schema(
-                description = "Graphics Card",
+                description = "Product name",
                 example = "RTX 5090"
         )
         @NotBlank(message = "The name cannot be empty")
@@ -17,24 +18,25 @@ public record ProductRequestDTO(
         String name,
 
         @Schema(
-                description = "Description of product",
-                example = "A very good board"
+                description = "Product description",
+                example = "A very good graphics card"
         )
         @NotBlank(message = "The description cannot be empty")
-        @Size(max = 1000, message = "The description must be a maximum of 1000 characters.")
+        @Size(max = 1000, message = "The description must have a maximum of 1000 characters")
         String description,
 
         @Schema(
-                description = "Price of product",
-                example = "R$3000.00"
+                description = "Product price",
+                example = "3000.00"
         )
-        @NotBlank(message = "The price cannot be empty")
+        @NotNull(message = "The price cannot be null")
         @DecimalMin(value = "0.01", message = "The price must be greater than zero")
-        @Digits(integer = 8, fraction = 2, message = "The price must have up to 8 whole digits and 2 decimal places.")
+        @Digits(integer = 8, fraction = 2,
+                message = "The price must have up to 8 integer digits and 2 decimal places")
         BigDecimal price,
 
         @Schema(
-                description = "Inventory of products",
+                description = "Available inventory",
                 example = "100"
         )
         @NotNull(message = "Inventory is mandatory")
@@ -42,9 +44,11 @@ public record ProductRequestDTO(
         Integer stock,
 
         @Schema(
-                description = "Image URL of product",
-                example = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmKdoGjsLNNvwKOSnuADUfqqs1Fm3e-jJJRIh6KV_Vgw&s=10"
+                description = "Product image URL",
+                example = "https://example.com/rtx5090.jpg"
         )
+        @NotBlank(message = "The image URL cannot be empty")
+        @Size(max = 2048, message = "The image URL must have a maximum of 2048 characters")
         String imageUrl
 
 ) {
