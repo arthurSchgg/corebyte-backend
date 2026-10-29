@@ -29,8 +29,7 @@ public class Product {
     private BigDecimal price;
 
     @Column(nullable = false)
-    private int stock;
+    private Integer stock;
 
-    @Column(name = "image_url", nullable = false)
     private String imageUrl;
 }
