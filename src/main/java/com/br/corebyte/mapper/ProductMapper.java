@@ -34,12 +34,6 @@ public class ProductMapper {
         return product;
     }
 
-    public List<ProductResponseDTO> toResponseList(List<Product> products) {
-        return products.stream()
-                .map(this::toResponseDTO)
-                .toList();
-    }
-
     public void updateEntity(ProductRequestUpdateDTO requestUpdateDTO, Product product) {
 
         product.setName(requestUpdateDTO.name());
