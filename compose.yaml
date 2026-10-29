@@ -1,0 +1,26 @@
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?Configure POSTGRES_DB no .env}"
+      POSTGRES_USER: "${POSTGRES_ADMIN_USER:?Configure POSTGRES_ADMIN_USER no .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Configure POSTGRES_ADMIN_PASSWORD no .env}"
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+    healthcheck:
+      test: 'pg_isready -h 127.0.0.1 -p 5432 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  postgres_data:
