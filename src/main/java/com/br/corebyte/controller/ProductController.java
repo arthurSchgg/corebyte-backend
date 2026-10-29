@@ -1,5 +1,6 @@
 package com.br.corebyte.controller;
 
+import com.br.corebyte.docs.ProductControllerDoc;
 import com.br.corebyte.dto.product.ProductRequestDTO;
 import com.br.corebyte.dto.product.ProductRequestUpdateDTO;
 import com.br.corebyte.dto.product.ProductResponseDTO;
@@ -14,12 +15,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/v1/corebyte-product")
-public class ProductController {
+public class ProductController implements ProductControllerDoc {
 
     private final ProductService service;
 
@@ -27,8 +27,8 @@ public class ProductController {
         this.service = service;
     }
 
+    @Override
     @PostMapping
-    /*@Override*/
     public ResponseEntity<ProductResponseDTO> register(@Valid @RequestBody ProductRequestDTO requestDTO) {
 
         ProductResponseDTO newProduct = service.register(requestDTO);
@@ -43,6 +43,7 @@ public class ProductController {
 
     }
 
+    @Override
     @GetMapping
     public ResponseEntity<Page<ProductResponseDTO>> listAll(@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC)
                                                             Pageable pageable) {
@@ -51,6 +52,7 @@ public class ProductController {
 
     }
 
+    @Override
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> searchById(@Valid @PathVariable UUID id) {
 
@@ -58,6 +60,7 @@ public class ProductController {
 
     }
 
+    @Override
     @GetMapping("/search")
     public ResponseEntity<ProductResponseDTO> searchByName(@RequestParam String name) {
 
@@ -65,6 +68,7 @@ public class ProductController {
 
     }
 
+    @Override
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> update(@Valid @PathVariable UUID id, @Valid @RequestBody ProductRequestUpdateDTO requestUpdateDTO) {
 
@@ -72,6 +76,7 @@ public class ProductController {
 
     }
 
+    @Override
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         service.delete(id);
