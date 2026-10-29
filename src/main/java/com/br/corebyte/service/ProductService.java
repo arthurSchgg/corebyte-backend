@@ -63,15 +63,14 @@ public class ProductService {
         Product productUpdate = repository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
-        if (repository.existsByNameIgnoreCaseAndIdNot(requestUpdateDTO.name(), id)) {
-            throw new ProductAlreadyExistsException(requestUpdateDTO.name());
+        if (repository.existsByNameIgnoreCaseAndIdNot(
+                requestUpdateDTO.name(), id)) {
+            throw new ProductAlreadyExistsException(
+                    requestUpdateDTO.name()
+            );
         }
 
-        productUpdate.setName(requestUpdateDTO.name());
-        productUpdate.setDescription(requestUpdateDTO.description());
-        productUpdate.setPrice(requestUpdateDTO.price());
-        productUpdate.setStock(requestUpdateDTO.stock());
-        productUpdate.setImageUrl(requestUpdateDTO.imageUrl());
+        mapper.updateEntity(requestUpdateDTO, productUpdate);
 
         return mapper.toResponseDTO(repository.save(productUpdate));
     }

@@ -10,7 +10,7 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     Optional<Product> findByName(String name);
 
-    boolean existsByNameIgnoreCase(String nome);
+    boolean existsByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCaseAndIdNot(String nome, UUID id);
 
