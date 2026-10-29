@@ -3,6 +3,7 @@ package com.br.corebyte.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -25,11 +26,10 @@ public class Product {
     private String description;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private Double price;
+    private BigDecimal price;
 
     @Column(nullable = false)
-    private int stock;
+    private Integer stock;
 
-    @Column(name = "image_url", nullable = false)
     private String imageUrl;
 }
