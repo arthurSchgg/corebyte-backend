@@ -1,5 +1,8 @@
 package com.br.corebyte.handler;
 
+import com.br.corebyte.exception.cartException.CartItemNotFoundException;
+import com.br.corebyte.exception.cartException.CartNotFoundException;
+import com.br.corebyte.exception.cartException.InsufficientStockException;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.exception.userException.InvalidCurrentPasswordException;
@@ -8,116 +11,152 @@ import com.br.corebyte.exception.userException.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.List;
+import java.net.URI;
+import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleProductNotFound(
-            ProductNotFoundException ex,
-            HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage()
-        );
-
-        problem.setTitle("Product not found");
-        problem.setProperty("path", request.getRequestURI());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
-    }
-
-    @ExceptionHandler(ProductAlreadyExistsException.class)
-    public ResponseEntity<ProblemDetail> handleProductAlreadyExists(
-            ProductAlreadyExistsException ex,
-            HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT,
-                ex.getMessage()
-        );
-
-        problem.setTitle("Duplicate product");
-        problem.setProperty("path", request.getRequestURI());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidation(
-            MethodArgumentNotValidException ex,
-            HttpServletRequest request) {
-
-        List<String> errors = ex.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .toList();
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "One or more fields contain invalid values."
-        );
-
-        problem.setTitle("Validation error");
-        problem.setProperty("path", request.getRequestURI());
-        problem.setProperty("errors", errors);
-
-        return ResponseEntity.badRequest().body(problem);
-    }
-
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handleUserNotFound(
+    public ProblemDetail handleUserNotFound(
             UserNotFoundException ex,
             HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        return createProblemDetail(
                 HttpStatus.NOT_FOUND,
-                ex.getMessage()
+                "User not found",
+                ex.getMessage(),
+                request
         );
-
-        problem.setTitle("User not found");
-        problem.setProperty("path", request.getRequestURI());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
     }
 
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<ProblemDetail> handleUserAlreadyExists(
+    public ProblemDetail handleUserAlreadyExists(
             UserAlreadyExistsException ex,
             HttpServletRequest request) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        return createProblemDetail(
                 HttpStatus.CONFLICT,
-                ex.getMessage()
+                "User already exists",
+                ex.getMessage(),
+                request
         );
-
-        problem.setTitle("Duplicate user");
-        problem.setProperty("path", request.getRequestURI());
-
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     @ExceptionHandler(InvalidCurrentPasswordException.class)
-    public ResponseEntity<ProblemDetail> handleInvalidCurrentPassword(
+    public ProblemDetail handleInvalidCurrentPassword(
             InvalidCurrentPasswordException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid current password",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ProblemDetail handleProductNotFound(
+            ProductNotFoundException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "Product not found",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(ProductAlreadyExistsException.class)
+    public ProblemDetail handleProductAlreadyExists(
+            ProductAlreadyExistsException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.CONFLICT,
+                "Product already exists",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(CartNotFoundException.class)
+    public ProblemDetail handleCartNotFound(
+            CartNotFoundException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "Cart not found",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(CartItemNotFoundException.class)
+    public ProblemDetail handleCartItemNotFound(
+            CartItemNotFoundException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "Cart item not found",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ProblemDetail handleInsufficientStock(
+            InsufficientStockException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.CONFLICT,
+                "Insufficient stock",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+
+        ProblemDetail problem = createProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "Validation failed",
+                "One or more fields contain invalid values",
+                request
+        );
+
+        problem.setProperty(
+                "errors",
+                ex.getBindingResult()
+                        .getFieldErrors()
+                        .stream()
+                        .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                        .toList()
+        );
+
+        return problem;
+    }
+
+    private ProblemDetail createProblemDetail(
+            HttpStatus status,
+            String title,
+            String detail,
             HttpServletRequest request) {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                ex.getMessage()
+                status,
+                detail
         );
 
-        problem.setTitle("Invalid current password");
-        problem.setProperty("path", request.getRequestURI());
+        problem.setTitle(title);
+        problem.setType(URI.create("about:blank"));
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("timestamp", Instant.now());
 
-        return ResponseEntity.badRequest().body(problem);
+        return problem;
     }
 }
