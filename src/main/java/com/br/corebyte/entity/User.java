@@ -31,6 +31,9 @@ public class User {
     @Column(name = "created_date", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {

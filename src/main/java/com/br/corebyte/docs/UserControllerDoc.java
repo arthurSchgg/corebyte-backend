@@ -151,7 +151,7 @@ public interface UserControllerDoc {
             @ApiResponse(responseCode = "204", description = "User successfully deleted"),
             @ApiResponse(responseCode = "404", description = "User not found")
     })
-    ResponseEntity<Void> delete(
+    ResponseEntity<Void> deactivate(
             @Parameter(
                     description = "UUID of the user to delete",
                     required = true,
