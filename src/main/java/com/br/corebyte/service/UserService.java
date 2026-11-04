@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -31,14 +32,22 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
     @Transactional
     public UserResponseDTO register(UserRequestDTO requestDTO) {
-        if (repository.existsByEmailIgnoreCase(requestDTO.email())) {
-            throw new UserAlreadyExistsException(requestDTO.email());
+
+        String email = normalizeEmail(requestDTO.email());
+
+        if (repository.existsByEmailIgnoreCase(email)) {
+            throw new UserAlreadyExistsException(email);
         }
 
         User user = mapper.toEntity(requestDTO);
 
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(requestDTO.password()));
 
         return mapper.toResponseDTO(repository.save(user));
@@ -73,14 +82,15 @@ public class UserService {
         User userUpdate = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
-        if (repository.existsByEmailIgnoreCaseAndIdNot(
-                requestUpdateDTO.email(), id)) {
-            throw new UserAlreadyExistsException(
-                    requestUpdateDTO.email()
-            );
+        String email = normalizeEmail(requestUpdateDTO.email());
+
+        if (repository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+            throw new UserAlreadyExistsException(email);
         }
 
         mapper.updateEntity(requestUpdateDTO, userUpdate);
+
+        userUpdate.setEmail(email);
 
         return mapper.toResponseDTO(repository.save(userUpdate));
     }
