@@ -1,6 +1,6 @@
 package com.br.corebyte.service;
 
-import com.br.corebyte.dto.user.UserPasswordUdpateDTO;
+import com.br.corebyte.dto.user.UserPasswordUpdateDTO;
 import com.br.corebyte.dto.user.UserRequestDTO;
 import com.br.corebyte.dto.user.UserRequestUpdateDTO;
 import com.br.corebyte.dto.user.UserResponseDTO;
@@ -88,7 +88,7 @@ public class UserService {
     @Transactional
     public void updatePassword(
             UUID id,
-            UserPasswordUdpateDTO passwordUdpateDTO) {
+            UserPasswordUpdateDTO passwordUdpateDTO) {
 
         User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
