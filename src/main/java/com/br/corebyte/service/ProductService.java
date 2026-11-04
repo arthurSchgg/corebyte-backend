@@ -8,6 +8,7 @@ import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductInUseException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.mapper.ProductMapper;
+import com.br.corebyte.repository.CartItemRepository;
 import com.br.corebyte.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,10 +22,12 @@ public class ProductService {
 
     private final ProductRepository repository;
     private final ProductMapper mapper;
+    private final CartItemRepository cartItemRepository;
 
-    public ProductService(ProductRepository repository, ProductMapper mapper) {
+    public ProductService(ProductRepository repository, ProductMapper mapper, CartItemRepository cartItemRepository) {
         this.repository = repository;
         this.mapper = mapper;
+        this.cartItemRepository = cartItemRepository;
     }
 
     @Transactional
