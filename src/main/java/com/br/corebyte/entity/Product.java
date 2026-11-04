@@ -31,5 +31,6 @@ public class Product {
     @Column(nullable = false)
     private Integer stock;
 
+    @Column(length = 2048)
     private String imageUrl;
 }
