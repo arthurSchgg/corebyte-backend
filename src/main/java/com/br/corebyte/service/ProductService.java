@@ -5,6 +5,7 @@ import com.br.corebyte.dto.product.ProductRequestUpdateDTO;
 import com.br.corebyte.dto.product.ProductResponseDTO;
 import com.br.corebyte.entity.Product;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
+import com.br.corebyte.exception.productException.ProductInUseException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.mapper.ProductMapper;
 import com.br.corebyte.repository.ProductRepository;
@@ -79,6 +80,10 @@ public class ProductService {
     public void delete(UUID id) {
         Product product = repository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
+
+        if(cartItemRepository.existsByProductId(id)) {
+            throw new ProductInUseException(id);
+        }
 
         repository.delete(product);
     }
