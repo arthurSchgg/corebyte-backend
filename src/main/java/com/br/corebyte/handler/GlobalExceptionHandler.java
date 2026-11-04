@@ -2,6 +2,7 @@ package com.br.corebyte.handler;
 
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
+import com.br.corebyte.exception.userException.InvalidCurrentPasswordException;
 import com.br.corebyte.exception.userException.UserAlreadyExistsException;
 import com.br.corebyte.exception.userException.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -102,5 +103,21 @@ public class GlobalExceptionHandler {
         problem.setProperty("path", request.getRequestURI());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(InvalidCurrentPasswordException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidCurrentPassword(
+            InvalidCurrentPasswordException ex,
+            HttpServletRequest request) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        problem.setTitle("Invalid current password");
+        problem.setProperty("path", request.getRequestURI());
+
+        return ResponseEntity.badRequest().body(problem);
     }
 }

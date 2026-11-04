@@ -1,6 +1,7 @@
 
 package com.br.corebyte.docs;
 
+import com.br.corebyte.dto.user.UserPasswordUpdateDTO;
 import com.br.corebyte.dto.user.UserRequestDTO;
 import com.br.corebyte.dto.user.UserRequestUpdateDTO;
 import com.br.corebyte.dto.user.UserResponseDTO;
@@ -115,6 +116,30 @@ public interface UserControllerDoc {
                     required = true
             )
             UserRequestUpdateDTO requestUpdateDTO
+    );
+
+    @Operation(
+            summary = "Update user password",
+            description = "Updates the password after validating the current password."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Password successfully updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid current password or request data"),
+            @ApiResponse(responseCode = "404", description = "User not found")
+    })
+    ResponseEntity<Void> updatePassword(
+            @Parameter(
+                    description = "UUID of the user",
+                    required = true,
+                    in = ParameterIn.PATH
+            )
+            UUID id,
+
+            @RequestBody(
+                    description = "Current and new password",
+                    required = true
+            )
+            UserPasswordUpdateDTO requestDTO
     );
 
 
