@@ -144,16 +144,16 @@ public interface UserControllerDoc {
 
 
     @Operation(
-            summary = "Delete a user",
-            description = "Deletes an existing user using their UUID."
+            summary = "Deactivate a user",
+            description = "Deactivate an existing user using their UUID."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "User successfully deleted"),
+            @ApiResponse(responseCode = "204", description = "User successfully deactivated"),
             @ApiResponse(responseCode = "404", description = "User not found")
     })
     ResponseEntity<Void> deactivate(
             @Parameter(
-                    description = "UUID of the user to delete",
+                    description = "UUID of the user to deactivate",
                     required = true,
                     in = ParameterIn.PATH
             )
