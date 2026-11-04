@@ -36,5 +36,6 @@ public class UserMapper {
 
         user.setName(requestUpdateDTO.name());
         user.setEmail(requestUpdateDTO.email());
+        user.setPassword(requestUpdateDTO.password());
     }
 }
