@@ -88,9 +88,9 @@ public class UserController implements UserControllerDoc {
 
     @Override
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> deactivate(@PathVariable UUID id) {
 
-        service.delete(id);
+        service.deactivate(id);
         return ResponseEntity.noContent().build();
 
     }

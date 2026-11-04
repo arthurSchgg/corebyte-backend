@@ -117,10 +117,10 @@ public class UserService {
     }
 
     @Transactional
-    public void delete(UUID id) {
+    public void deactivate(UUID id) {
         User user = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
 
-        repository.delete(user);
+        user.setActive(false);
     }
 }
