@@ -1,6 +1,7 @@
 package com.br.corebyte.controller;
 
 import com.br.corebyte.docs.UserControllerDoc;
+import com.br.corebyte.dto.user.UserPasswordUdpateDTO;
 import com.br.corebyte.dto.user.UserRequestDTO;
 import com.br.corebyte.dto.user.UserRequestUpdateDTO;
 import com.br.corebyte.dto.user.UserResponseDTO;
@@ -73,6 +74,16 @@ public class UserController implements UserControllerDoc {
     public ResponseEntity<UserResponseDTO> update(@Valid @PathVariable UUID id, @Valid @RequestBody UserRequestUpdateDTO requestUpdateDTO) {
 
         return ResponseEntity.ok(service.update(id, requestUpdateDTO));
+    }
+
+    @PatchMapping("/{id}/password")
+    public ResponseEntity<Void> updatePassword(
+            @PathVariable UUID id,
+            @Valid @RequestBody UserPasswordUdpateDTO requestDTO) {
+
+        service.updatePassword(id, requestDTO);
+
+        return ResponseEntity.noContent().build();
     }
 
     @Override

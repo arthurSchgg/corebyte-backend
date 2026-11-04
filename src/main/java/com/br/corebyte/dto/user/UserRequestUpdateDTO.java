@@ -23,16 +23,7 @@ public record UserRequestUpdateDTO(
         @NotBlank(message = "The email cannot be empty")
         @Email(message = "The email must be valid")
         @Size(max = 254, message = "The email must have a maximum of 254 characters")
-        String email,
+        String email
 
-        @Schema(
-                description = "User password; it must be stored as a secure hash",
-                example = "********"
-        )
-        @NotBlank(message = "The password cannot be empty")
-        @Size(min = 8, max = 72,
-                message = "The password must contain between 8 and 72 characters"
-        )
-        String password
 ) {
 }

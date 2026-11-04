@@ -1,9 +1,11 @@
 package com.br.corebyte.service;
 
+import com.br.corebyte.dto.user.UserPasswordUdpateDTO;
 import com.br.corebyte.dto.user.UserRequestDTO;
 import com.br.corebyte.dto.user.UserRequestUpdateDTO;
 import com.br.corebyte.dto.user.UserResponseDTO;
 import com.br.corebyte.entity.User;
+import com.br.corebyte.exception.userException.InvalidCurrentPasswordException;
 import com.br.corebyte.exception.userException.UserAlreadyExistsException;
 import com.br.corebyte.exception.userException.UserNotFoundException;
 import com.br.corebyte.mapper.UserMapper;
@@ -31,8 +33,8 @@ public class UserService {
 
     @Transactional
     public UserResponseDTO register(UserRequestDTO requestDTO) {
-        if (repository.existsByNameIgnoreCase(requestDTO.name())) {
-            throw new UserAlreadyExistsException(requestDTO.name());
+        if (repository.existsByEmailIgnoreCase(requestDTO.email())) {
+            throw new UserAlreadyExistsException(requestDTO.email());
         }
 
         User user = mapper.toEntity(requestDTO);
@@ -81,6 +83,27 @@ public class UserService {
         mapper.updateEntity(requestUpdateDTO, userUpdate);
 
         return mapper.toResponseDTO(repository.save(userUpdate));
+    }
+
+    @Transactional
+    public void updatePassword(
+            UUID id,
+            UserPasswordUdpateDTO passwordUdpateDTO) {
+
+        User user = repository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+
+        if(!passwordEncoder.matches(
+                passwordUdpateDTO.currentPassword(),
+                user.getPassword())) {
+            throw new InvalidCurrentPasswordException();
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(passwordUdpateDTO.newPassword())
+        );
+
+        repository.save(user);
     }
 
     @Transactional

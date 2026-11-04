@@ -24,7 +24,6 @@ public class UserMapper {
 
         user.setName(requestDTO.name());
         user.setEmail(requestDTO.email());
-        user.setPassword(requestDTO.password());
 
         return user;
 
@@ -36,6 +35,5 @@ public class UserMapper {
 
         user.setName(requestUpdateDTO.name());
         user.setEmail(requestUpdateDTO.email());
-        user.setPassword(requestUpdateDTO.password());
     }
 }

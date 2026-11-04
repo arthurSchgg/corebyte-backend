@@ -25,7 +25,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 300)
     private String email;
 
-    @Column(nullable = false, unique = true, length = 300)
+    @Column(nullable = false, length = 300)
     private String password;
 
     @Column(name = "created_date", nullable = false, updatable = false)
