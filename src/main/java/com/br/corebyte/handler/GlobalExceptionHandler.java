@@ -4,6 +4,7 @@ import com.br.corebyte.exception.cartException.CartItemNotFoundException;
 import com.br.corebyte.exception.cartException.CartNotFoundException;
 import com.br.corebyte.exception.cartException.InsufficientStockException;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
+import com.br.corebyte.exception.productException.ProductInUseException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.exception.userException.InvalidCurrentPasswordException;
 import com.br.corebyte.exception.userException.UserAlreadyExistsException;
@@ -76,6 +77,18 @@ public class GlobalExceptionHandler {
         return createProblemDetail(
                 HttpStatus.CONFLICT,
                 "Product already exists",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(ProductInUseException.class)
+    public ProblemDetail handleProductAlreadyExists(
+            ProductInUseException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.CONFLICT,
+                "Product has in use",
                 ex.getMessage(),
                 request
         );
