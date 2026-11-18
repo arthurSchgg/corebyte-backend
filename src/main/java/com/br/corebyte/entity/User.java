@@ -1,5 +1,6 @@
 package com.br.corebyte.entity;
 
+import com.br.corebyte.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,6 +34,11 @@ public class User {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private Role role = Role.USER;
 
     @PrePersist
     protected void onCreate() {
