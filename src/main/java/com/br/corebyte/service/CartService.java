@@ -39,7 +39,7 @@ public class CartService {
     @Transactional
     public CartResponseDTO addItem(UUID userId, AddCartItemRequestDTO requestDTO) {
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndActiveTrue(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
         Product product = productRepository.findById(requestDTO.productId())
@@ -146,7 +146,7 @@ public class CartService {
     }
 
     private Cart findCartByUserId(UUID userId) {
-        if (!userRepository.existsById(userId)) {
+        if (userRepository.findByIdAndActiveTrue(userId).isEmpty()) {
             throw new UserNotFoundException(userId);
         }
 
