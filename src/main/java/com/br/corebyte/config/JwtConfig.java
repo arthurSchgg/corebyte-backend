@@ -66,10 +66,14 @@ public class JwtConfig {
                         Optional<User> user =
                                 userRepository.findById(id);
 
+                        Object versionClaim = jwt.getClaim("token_version");
                         boolean valid = user.isPresent()
                                 && user.get().isActive()
+                                && user.get().getRole() != null
                                 && user.get().getRole().name()
-                                .equals(jwt.getClaimAsString("role"));
+                                .equals(jwt.getClaimAsString("role"))
+                                && versionClaim instanceof Number version
+                                && version.longValue() == user.get().getTokenVersion();
 
                         if (valid) {
                             return OAuth2TokenValidatorResult

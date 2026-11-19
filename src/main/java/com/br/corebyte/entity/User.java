@@ -41,6 +41,10 @@ public class User {
     @Builder.Default
     private Role role = Role.USER;
 
+    @Builder.Default
+    @Column(name = "token_version", nullable = false)
+    private long tokenVersion = 0L;
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
