@@ -16,7 +16,9 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "tb_orders")
+@Table(name = "tb_orders", uniqueConstraints = @UniqueConstraint(
+        name = "uk_orders_user_request", columnNames = {"user_id", "request_id"}
+))
 public class Order {
 
     @Id
@@ -33,6 +35,9 @@ public class Order {
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal total;
+
+    @Column(name = "request_id", nullable = false, updatable = false)
+    private UUID requestId;
 
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdAt;

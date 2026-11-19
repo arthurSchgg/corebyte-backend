@@ -37,13 +37,20 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderResponseDTO checkout(UUID userId) {
+    public OrderResponseDTO checkout(UUID userId, UUID requestId) {
 
         User user = userRepository
                 .findActiveByIdForUpdate(userId)
                 .orElseThrow(
                         () -> new UserNotFoundException(userId)
                 );
+
+        // The locked user row serializes checkouts for the same account.
+        // A retry with the same request ID returns the original order.
+        var existing = orderRepository.findByUserIdAndRequestId(userId, requestId);
+        if (existing.isPresent()) {
+            return toResponseDTO(existing.get());
+        }
 
         Cart cart = cartRepository
                 .findByUserIdForUpdate(userId)
@@ -57,6 +64,7 @@ public class OrderService {
 
         Order order = new Order();
         order.setUser(user);
+        order.setRequestId(requestId);
         order.setStatus(OrderStatus.PLACED);
 
         BigDecimal total = BigDecimal.ZERO;
