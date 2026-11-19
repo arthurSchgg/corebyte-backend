@@ -32,6 +32,7 @@ public class User {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
 
