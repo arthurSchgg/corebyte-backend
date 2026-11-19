@@ -4,6 +4,7 @@ import com.br.corebyte.exception.cartException.CartItemNotFoundException;
 import com.br.corebyte.exception.cartException.CartNotFoundException;
 import com.br.corebyte.exception.cartException.EmptyCartException;
 import com.br.corebyte.exception.cartException.InsufficientStockException;
+import com.br.corebyte.exception.cartException.InvalidCartQuantityException;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductInUseException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
@@ -85,12 +86,24 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ProductInUseException.class)
-    public ProblemDetail handleProductAlreadyExists(
+    public ProblemDetail handleProductInUse(
             ProductInUseException ex,
             HttpServletRequest request) {
         return createProblemDetail(
                 HttpStatus.CONFLICT,
-                "Product has in use",
+                "Product in use",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(InvalidCartQuantityException.class)
+    public ProblemDetail handleInvalidCartQuantity(
+            InvalidCartQuantityException ex,
+            HttpServletRequest request) {
+        return createProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid cart quantity",
                 ex.getMessage(),
                 request
         );

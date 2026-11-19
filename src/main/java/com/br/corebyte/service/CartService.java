@@ -10,6 +10,7 @@ import com.br.corebyte.entity.User;
 import com.br.corebyte.exception.cartException.CartItemNotFoundException;
 import com.br.corebyte.exception.cartException.CartNotFoundException;
 import com.br.corebyte.exception.cartException.InsufficientStockException;
+import com.br.corebyte.exception.cartException.InvalidCartQuantityException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.exception.userException.UserNotFoundException;
 import com.br.corebyte.mapper.CartMapper;
@@ -68,9 +69,7 @@ public class CartService {
 
         if (requestDTO.quantity() >
                 Integer.MAX_VALUE - currentQuantity) {
-            throw new IllegalArgumentException(
-                    "Cart quantity exceeds the supported limit"
-            );
+            throw new InvalidCartQuantityException();
         }
 
         int newQuantity = currentQuantity + requestDTO.quantity();
@@ -158,7 +157,7 @@ public class CartService {
 
     @Transactional
     public void removeItem(UUID userId, UUID itemId) {
-        Cart cart = findCartByUserId(userId);
+        Cart cart = findCartForUpdate(userId);
 
         CartItem item = cart.getItems()
                 .stream()

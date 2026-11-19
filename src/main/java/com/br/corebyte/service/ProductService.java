@@ -68,7 +68,7 @@ public class ProductService {
 
     @Transactional
     public ProductResponseDTO update(UUID id, ProductRequestUpdateDTO requestUpdateDTO) {
-        Product productUpdate = repository.findById(id)
+        Product productUpdate = repository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
         if (repository.existsByNameIgnoreCaseAndIdNot(

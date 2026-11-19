@@ -28,6 +28,7 @@ public class Cart {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Builder.Default
     @OneToMany(
             mappedBy = "cart",
             cascade = CascadeType.ALL,

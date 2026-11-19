@@ -9,7 +9,6 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
 @Table(name = "tb_order_item")
 public class OrderItem {

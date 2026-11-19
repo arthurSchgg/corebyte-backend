@@ -37,6 +37,7 @@ public class Order {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Builder.Default
     @OneToMany(
             mappedBy = "order",
             cascade = CascadeType.ALL,
