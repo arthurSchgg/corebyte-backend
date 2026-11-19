@@ -112,6 +112,8 @@ public class UserService {
         user.setPassword(
                 passwordEncoder.encode(passwordUdpateDTO.newPassword())
         );
+        // Invalidates previously issued access tokens.
+        user.setTokenVersion(user.getTokenVersion() + 1);
 
         repository.save(user);
     }

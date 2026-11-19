@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -45,6 +46,7 @@ public class UserController implements UserControllerDoc {
     }
 
     @Override
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping
     public ResponseEntity<Page<UserResponseDTO>> listAll(@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC)
                                                          Pageable pageable) {
@@ -54,6 +56,7 @@ public class UserController implements UserControllerDoc {
     }
 
     @Override
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDTO> searchById(@Valid @PathVariable UUID id) {
 
@@ -62,6 +65,7 @@ public class UserController implements UserControllerDoc {
     }
 
     @Override
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/search")
     public ResponseEntity<UserResponseDTO> searchByName(@RequestParam String name) {
 
@@ -70,12 +74,14 @@ public class UserController implements UserControllerDoc {
     }
 
     @Override
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public ResponseEntity<UserResponseDTO> update(@Valid @PathVariable UUID id, @Valid @RequestBody UserRequestUpdateDTO requestUpdateDTO) {
 
         return ResponseEntity.ok(service.update(id, requestUpdateDTO));
     }
 
+    @SecurityRequirement(name = "bearerAuth")
     @PatchMapping("/{id}/password")
     public ResponseEntity<Void> updatePassword(
             @PathVariable UUID id,
@@ -87,6 +93,7 @@ public class UserController implements UserControllerDoc {
     }
 
     @Override
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deactivate(@PathVariable UUID id) {
 

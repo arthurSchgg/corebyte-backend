@@ -3,6 +3,7 @@ package com.br.corebyte.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,7 +17,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationConverter converter
+            JwtAuthenticationConverter converter,
+            @Value("${app.swagger.public:false}") boolean publicSwagger
     ) throws Exception {
 
         http
@@ -28,9 +30,13 @@ public class SecurityConfig {
                         )
                 )
 
-                .authorizeHttpRequests(auth -> auth
-
-                        .requestMatchers(
+                .authorizeHttpRequests(auth -> {
+                    if (publicSwagger) {
+                        auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();
+                    } else {
+                        auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").hasRole("ADMIN");
+                    }
+                    auth.requestMatchers(
                                 HttpMethod.POST,
                                 "/v1/auth/login",
                                 "/v1/corebyte-user"
@@ -56,8 +62,8 @@ public class SecurityConfig {
                                 "/v1/corebyte-cart/**"
                         ).hasRole("ADMIN")
 
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated();
+                })
 
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt

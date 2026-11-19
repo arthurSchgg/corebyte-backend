@@ -63,6 +63,7 @@ public class AuthService {
                         now.plus(15, ChronoUnit.MINUTES)
                 )
                 .claim("role", user.getRole().name())
+                .claim("token_version", user.getTokenVersion())
                 .build();
 
         JwsHeader header = JwsHeader

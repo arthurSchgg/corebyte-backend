@@ -32,6 +32,7 @@ public class User {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
 
@@ -39,6 +40,10 @@ public class User {
     @Column(nullable = false, length = 20)
     @Builder.Default
     private Role role = Role.USER;
+
+    @Builder.Default
+    @Column(name = "token_version", nullable = false)
+    private long tokenVersion = 0L;
 
     @PrePersist
     protected void onCreate() {
