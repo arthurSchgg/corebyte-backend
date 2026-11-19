@@ -2,6 +2,7 @@ package com.br.corebyte.handler;
 
 import com.br.corebyte.exception.cartException.CartItemNotFoundException;
 import com.br.corebyte.exception.cartException.CartNotFoundException;
+import com.br.corebyte.exception.cartException.EmptyCartException;
 import com.br.corebyte.exception.cartException.InsufficientStockException;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductInUseException;
@@ -12,6 +13,7 @@ import com.br.corebyte.exception.userException.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -171,5 +173,31 @@ public class GlobalExceptionHandler {
         problem.setProperty("timestamp", Instant.now());
 
         return problem;
+    }
+
+    @ExceptionHandler(EmptyCartException.class)
+    public ProblemDetail handleEmptyCart(
+            EmptyCartException ex,
+            HttpServletRequest request) {
+
+        return createProblemDetail(
+                HttpStatus.CONFLICT,
+                "Empty cart",
+                ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail handleBadCredentials(
+            BadCredentialsException ex,
+            HttpServletRequest request) {
+
+        return createProblemDetail(
+                HttpStatus.UNAUTHORIZED,
+                "Authentication failed",
+                "Invalid email or password",
+                request
+        );
     }
 }

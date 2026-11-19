@@ -9,6 +9,7 @@ import com.br.corebyte.exception.productException.ProductInUseException;
 import com.br.corebyte.exception.productException.ProductNotFoundException;
 import com.br.corebyte.mapper.ProductMapper;
 import com.br.corebyte.repository.CartItemRepository;
+import com.br.corebyte.repository.OrderItemRepository;
 import com.br.corebyte.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,11 +24,14 @@ public class ProductService {
     private final ProductRepository repository;
     private final ProductMapper mapper;
     private final CartItemRepository cartItemRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public ProductService(ProductRepository repository, ProductMapper mapper, CartItemRepository cartItemRepository) {
+    public ProductService(ProductRepository repository, ProductMapper mapper, CartItemRepository cartItemRepository,
+                          OrderItemRepository orderItemRepository) {
         this.repository = repository;
         this.mapper = mapper;
         this.cartItemRepository = cartItemRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     @Transactional
@@ -81,10 +85,18 @@ public class ProductService {
 
     @Transactional
     public void delete(UUID id) {
-        Product product = repository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = repository.findByIdForUpdate(id)
+                .orElseThrow(
+                        () -> new ProductNotFoundException(id)
+                );
 
-        if(cartItemRepository.existsByProductId(id)) {
+        boolean inCart =
+                cartItemRepository.existsByProductId(id);
+
+        boolean inOrders =
+                orderItemRepository.existsByProductId(id);
+
+        if (inCart || inOrders) {
             throw new ProductInUseException(id);
         }
 

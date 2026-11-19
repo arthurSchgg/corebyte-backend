@@ -1,6 +1,5 @@
 package com.br.corebyte.controller;
 
-import com.br.corebyte.dto.auth.*;
 import com.br.corebyte.dto.user.LoginRequestDTO;
 import com.br.corebyte.dto.user.TokenResponseDTO;
 import com.br.corebyte.service.AuthService;

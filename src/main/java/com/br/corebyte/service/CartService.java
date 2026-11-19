@@ -39,14 +39,19 @@ public class CartService {
     @Transactional
     public CartResponseDTO addItem(UUID userId, AddCartItemRequestDTO requestDTO) {
 
-        User user = userRepository.findByIdAndActiveTrue(userId)
+        User user = userRepository.findActiveByIdForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
-        Product product = productRepository.findById(requestDTO.productId())
-                .orElseThrow(() -> new ProductNotFoundException(requestDTO.productId()));
-
-        Cart cart = cartRepository.findByUser_id(userId)
+        Cart cart = cartRepository.findByUserIdForUpdate(userId)
                 .orElse(null);
+
+        Product product = productRepository
+                .findByIdForUpdate(requestDTO.productId())
+                .orElseThrow(
+                        () -> new ProductNotFoundException(
+                                requestDTO.productId()
+                        )
+                );
 
         CartItem existingItem = null;
 
@@ -60,6 +65,13 @@ public class CartService {
         }
 
         int currentQuantity = existingItem == null ? 0 : existingItem.getQuantity();
+
+        if (requestDTO.quantity() >
+                Integer.MAX_VALUE - currentQuantity) {
+            throw new IllegalArgumentException(
+                    "Cart quantity exceeds the supported limit"
+            );
+        }
 
         int newQuantity = currentQuantity + requestDTO.quantity();
 
@@ -98,13 +110,27 @@ public class CartService {
         return mapper.toResponseDTO(findCartByUserId(userId));
     }
 
+    private Cart findCartForUpdate(UUID userId) {
+
+        userRepository.findActiveByIdForUpdate(userId)
+                .orElseThrow(
+                        () -> new UserNotFoundException(userId)
+                );
+
+        return cartRepository
+                .findByUserIdForUpdate(userId)
+                .orElseThrow(
+                        () -> new CartNotFoundException(userId)
+                );
+    }
+
     @Transactional
     public CartResponseDTO updateItemQuantity(
             UUID userId,
             UUID itemId,
             UpdateCartItemRequestDTO requestDTO) {
 
-        Cart cart = findCartByUserId(userId);
+        Cart cart = findCartForUpdate(userId);
 
         CartItem item = cart.getItems()
                 .stream()

@@ -40,7 +40,7 @@ public class OrderService {
     public OrderResponseDTO checkout(UUID userId) {
 
         User user = userRepository
-                .findByIdAndActiveTrue(userId)
+                .findActiveByIdForUpdate(userId)
                 .orElseThrow(
                         () -> new UserNotFoundException(userId)
                 );

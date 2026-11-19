@@ -5,6 +5,7 @@ import com.br.corebyte.dto.cart.AddCartItemRequestDTO;
 import com.br.corebyte.dto.cart.CartResponseDTO;
 import com.br.corebyte.dto.cart.UpdateCartItemRequestDTO;
 import com.br.corebyte.service.CartService;
+import com.br.corebyte.docs.CartControllerDoc;
 
 import jakarta.validation.Valid;
 
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/v1/me/cart")
-public class CartController {
+public class CartController implements CartControllerDoc{
 
     private final CartService service;
 
@@ -25,6 +26,7 @@ public class CartController {
         this.service = service;
     }
 
+    @Override
     @PostMapping("/items")
     public ResponseEntity<CartResponseDTO> addItem(
             @AuthenticationPrincipal Jwt jwt,
@@ -37,6 +39,7 @@ public class CartController {
         );
     }
 
+    @Override
     @GetMapping
     public ResponseEntity<CartResponseDTO> getCart(
             @AuthenticationPrincipal Jwt jwt) {
@@ -48,6 +51,7 @@ public class CartController {
         );
     }
 
+    @Override
     @PutMapping("/items/{itemId}")
     public ResponseEntity<CartResponseDTO> updateItemQuantity(
             @AuthenticationPrincipal Jwt jwt,
@@ -61,6 +65,7 @@ public class CartController {
         );
     }
 
+    @Override
     @DeleteMapping("/items/{itemId}")
     public ResponseEntity<Void> removeItem(
             @AuthenticationPrincipal Jwt jwt,
