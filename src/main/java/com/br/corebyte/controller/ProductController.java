@@ -4,6 +4,7 @@ import com.br.corebyte.docs.ProductControllerDoc;
 import com.br.corebyte.dto.product.ProductRequestDTO;
 import com.br.corebyte.dto.product.ProductRequestUpdateDTO;
 import com.br.corebyte.dto.product.ProductResponseDTO;
+import com.br.corebyte.enums.ProductCategory;
 import com.br.corebyte.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -47,10 +48,12 @@ public class ProductController implements ProductControllerDoc {
 
     @Override
     @GetMapping
-    public ResponseEntity<Page<ProductResponseDTO>> listAll(@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC)
-                                                            Pageable pageable) {
+    public ResponseEntity<Page<ProductResponseDTO>> listAll(
+            @RequestParam(required = false) ProductCategory category,
+            @RequestParam(required = false, name = "q") String query,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
 
-        return ResponseEntity.ok(service.listAll(pageable));
+        return ResponseEntity.ok(service.listAll(pageable, category, query));
 
     }
 

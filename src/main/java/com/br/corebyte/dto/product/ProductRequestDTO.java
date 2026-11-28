@@ -1,6 +1,7 @@
 
 package com.br.corebyte.dto.product;
 
+import com.br.corebyte.enums.ProductCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
@@ -49,7 +50,11 @@ public record ProductRequestDTO(
         )
         @NotBlank(message = "The image URL cannot be empty")
         @Size(max = 2048, message = "The image URL must have a maximum of 2048 characters")
-        String imageUrl
+        String imageUrl,
+
+        @Schema(description = "Category shown in the storefront", example = "GRAPHICS_CARDS")
+        @NotNull(message = "Product category is required")
+        ProductCategory category
 
 ) {
 }

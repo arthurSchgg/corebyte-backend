@@ -4,6 +4,7 @@ package com.br.corebyte.docs;
 import com.br.corebyte.dto.product.ProductRequestDTO;
 import com.br.corebyte.dto.product.ProductRequestUpdateDTO;
 import com.br.corebyte.dto.product.ProductResponseDTO;
+import com.br.corebyte.enums.ProductCategory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -36,13 +37,15 @@ public interface ProductControllerDoc {
 
     @Operation(
             summary = "List all products",
-            description = "Returns a paginated and sortable list of registered products."
+            description = "Returns a paginated and sortable list. Optional category and q filters apply across all pages."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Products successfully retrieved"),
             @ApiResponse(responseCode = "400", description = "Invalid pagination parameters")
     })
     ResponseEntity<Page<ProductResponseDTO>> listAll(
+            @Parameter(description = "Product category, e.g. GRAPHICS_CARDS") ProductCategory category,
+            @Parameter(description = "Case-insensitive partial product name") String query,
             @ParameterObject Pageable pageable
     );
 

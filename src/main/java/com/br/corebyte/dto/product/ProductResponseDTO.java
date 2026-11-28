@@ -1,5 +1,6 @@
 package com.br.corebyte.dto.product;
 
+import com.br.corebyte.enums.ProductCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -18,7 +19,9 @@ public record ProductResponseDTO(
 
         Integer stock,
 
-        String imageUrl
+        String imageUrl,
+
+        ProductCategory category
 
 ) {
 }
