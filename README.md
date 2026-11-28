@@ -39,3 +39,9 @@ Orders record stock deductions and price snapshots; they **do not process paymen
 - `.env` was previously tracked: rotate credentials that have ever been committed. Removing it from the latest commit **does not erase earlier Git history**.
 - Verify: valid login, rejected invalid login, USER forbidden from ADMIN routes, account deactivation blocks JWT, password update invalidates old JWT, cart changes and checkout serialize correctly, checkout retries using the same UUID return one order, and Flyway migration status is healthy.
 - Automated tests are not included in this set of changes by project request; manual validation does not prove concurrency or security correctness for production use.
+
+## External retail offers (optional)
+
+The authenticated endpoint `GET /v1/price-comparison/products/{productId}` uses the product's name to retrieve external Google Shopping listings through SerpApi. Set `SERPAPI_KEY` as a **server-only** environment variable (never inside the JavaScript frontend or Git). If missing, the endpoint returns HTTP 503. The server caches each product query for 20 minutes to reduce paid API usage.
+
+The results contain merchant, title, BRL price, link and fetch timestamp. They may be related variants, not the exact SKU. Shipping/availability change and should be verified directly with the seller. **External prices do not change the Corebyte cart, checkout or database selling price.** The provider may require a paid plan or impose usage limits; do not assume it is free or available without a configured key.
