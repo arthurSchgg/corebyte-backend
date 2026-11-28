@@ -15,6 +15,8 @@ import com.br.corebyte.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -51,7 +53,7 @@ public class ProductService {
     public Page<ProductResponseDTO> listAll(Pageable pageable, ProductCategory category, String query) {
         String name = query == null ? "" : query.trim();
         if (name.length() > 150) {
-            throw new IllegalArgumentException("Search query must be at most 150 characters");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search query must be at most 150 characters");
         }
         Page<Product> products;
         if (category != null && !name.isEmpty()) {
