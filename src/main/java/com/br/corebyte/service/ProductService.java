@@ -3,6 +3,7 @@ package com.br.corebyte.service;
 import com.br.corebyte.dto.product.ProductRequestDTO;
 import com.br.corebyte.dto.product.ProductRequestUpdateDTO;
 import com.br.corebyte.dto.product.ProductResponseDTO;
+import com.br.corebyte.enums.ProductCategory;
 import com.br.corebyte.entity.Product;
 import com.br.corebyte.exception.productException.ProductAlreadyExistsException;
 import com.br.corebyte.exception.productException.ProductInUseException;
@@ -14,6 +15,8 @@ import com.br.corebyte.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -47,9 +50,22 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponseDTO> listAll(Pageable pageable) {
-        return repository.findAll(pageable)
-                .map(mapper::toResponseDTO);
+    public Page<ProductResponseDTO> listAll(Pageable pageable, ProductCategory category, String query) {
+        String name = query == null ? "" : query.trim();
+        if (name.length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search query must be at most 150 characters");
+        }
+        Page<Product> products;
+        if (category != null && !name.isEmpty()) {
+            products = repository.findByCategoryAndNameContainingIgnoreCase(category, name, pageable);
+        } else if (category != null) {
+            products = repository.findByCategory(category, pageable);
+        } else if (!name.isEmpty()) {
+            products = repository.findByNameContainingIgnoreCase(name, pageable);
+        } else {
+            products = repository.findAll(pageable);
+        }
+        return products.map(mapper::toResponseDTO);
     }
 
     @Transactional(readOnly = true)

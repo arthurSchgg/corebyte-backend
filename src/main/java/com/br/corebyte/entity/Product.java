@@ -1,5 +1,6 @@
 package com.br.corebyte.entity;
 
+import com.br.corebyte.enums.ProductCategory;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,4 +34,9 @@ public class Product {
 
     @Column(length = 2048)
     private String imageUrl;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    private ProductCategory category = ProductCategory.UNCATEGORIZED;
 }
