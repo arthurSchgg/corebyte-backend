@@ -41,6 +41,8 @@ public class SecurityConfig {
                     } else {
                         auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").hasRole("ADMIN");
                     }
+                    auth.requestMatchers(HttpMethod.GET,
+                            "/actuator/health", "/actuator/health/**").permitAll();
                     auth.requestMatchers(
                                 HttpMethod.POST,
                                 "/v1/auth/login",
